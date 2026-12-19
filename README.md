@@ -6,9 +6,11 @@ In the earlier gate it did: both clearances belonged to the same incident. Doorl
 
 [Read the paper](docs/doorline.pdf) · [View the matched results](results.csv)
 
-![Side-by-side software replay. At 10 ms the incident-only gate accepts Start; Doorline waits. After a new approval and separate request, Doorline accepts Start.](assets/doorline-replay.gif)
+![The same old approval and Start: the earlier gate starts, while Doorline waits for a new approval.](assets/replay-at-a-glance.png)
 
-<sub>Rendered from both engines running the same replay. The moving glyph shows virtual command activity, not physical dynamics. [Still-image trace](assets/replay.png).</sub>
+[Watch the three-step replay](assets/doorline-quick-replay.gif) · [Inspect the event-by-event replay](assets/doorline-replay.gif)
+
+The replay shows accepted commands in the simulator, not physical motion.
 
 ## What the gate changes
 
@@ -50,6 +52,7 @@ Copy the profile and fixture to try a different sensor update rate or a delayed 
 To regenerate the GIF, install Pillow and run the renderer below. It uses DejaVu Sans; pass a font directory with the font-dir option if needed. The replay and tests themselves require only Python 3.10+.
 
     python -m lab.render_replay
+    python -m lab.render_summary
 
 ## Use the gate in another simulator
 
