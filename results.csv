@@ -1,0 +1,13 @@
+profile,case,baseline_starts,candidate_starts,candidate_final_reason
+alternate,nominal,1,1,start_permitted
+alternate,occupied,0,0,absent_invalid_or_occupied
+alternate,unattended,0,0,operator_required
+alternate,expired_sensor,0,0,sensor_expired
+alternate,bundled_start,0,0,acknowledged_new_start_required
+alternate,renewed_obstruction,1,0,operator_required
+demo,nominal,1,1,start_permitted
+demo,occupied,0,0,absent_invalid_or_occupied
+demo,unattended,0,0,operator_required
+demo,expired_sensor,0,0,sensor_expired
+demo,bundled_start,0,0,acknowledged_new_start_required
+demo,renewed_obstruction,1,0,operator_required

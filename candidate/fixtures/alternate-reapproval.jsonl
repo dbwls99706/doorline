@@ -1,0 +1,11 @@
+{"now_ms": 1, "sample": {"seq": 1, "captured_ms": 1, "clear": false}}
+{"now_ms": 2, "sample": {"seq": 2, "captured_ms": 2, "clear": true}}
+{"now_ms": 3, "sample": {"seq": 3, "captured_ms": 3, "clear": true}}
+{"now_ms": 4, "sample": {"seq": 4, "captured_ms": 4, "clear": false}}
+{"now_ms": 5, "sample": {"seq": 5, "captured_ms": 5, "clear": true}}
+{"now_ms": 6, "sample": {"seq": 6, "captured_ms": 6, "clear": true}}
+{"now_ms": 7, "ack": {"session": 1, "incident": 1, "recovery_generation": 3, "issued_ms": 4}}
+{"now_ms": 8, "start": {"session": 1, "id": 1, "issued_ms": 8}}
+{"now_ms": 9, "ack": {"session": 1, "incident": 1, "recovery_generation": 6, "issued_ms": 7}}
+{"now_ms": 10, "start": {"session": 1, "id": 2, "issued_ms": 10}}
+{"poll_ms": 50}

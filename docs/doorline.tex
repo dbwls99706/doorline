@@ -1,0 +1,143 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={Restart Authorization After a Renewed Obstruction},pdfauthor={Yujin Hong}}
+\title{Restart Authorization After a Renewed Obstruction\\[3pt]\large A matched-trace study of the Doorline interlock}
+\author{Yujin Hong}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A robot's restart approval can outlive the clearance that justified it.
+We study this failure in a software interlock for one proposed start path of a consumer vacuum.
+An incident-only gate accepted a delayed approval from an earlier clearance after a second obstruction and emitted a Start.
+Doorline binds the approval to a recovery generation, invalidates that generation on a renewed fault, and requires a separate Start after reauthorization.
+We replayed six synthetic scenarios under each of two timing profiles against both versions.
+After the second obstruction, the earlier gate emitted one Start per profile; Doorline emitted none.
+Both versions emitted one Start per profile on the nominal trace and none in the remaining four scenarios.
+The evidence concerns the modeled command boundary, not obstacle detection or physical stopping performance.
+\end{abstract}
+
+\section{A clearance is not an incident}
+A doorway sensor reports occupied, then clear. An operator approves a restart.
+Before the acknowledgement arrives, the doorway becomes occupied and clears again.
+The current sensor reading can be valid while the pending approval still concerns the first clearance.
+An incident identifier alone cannot distinguish the two clearance periods if the incident stays open throughout.
+
+The intended integration is one Home Assistant Start path for the iRobot Roomba Combo Essential, which the integration documentation lists as supported~\cite{homeassistant}.
+We did not connect to Home Assistant, a vacuum or a sensor.
+The artifact takes synthetic events, emits gate decisions, and passes those decisions to an emulated consumer.
+Commands from the vendor app, an onboard schedule or a physical button are outside the boundary.
+A Start denotes a pulse accepted by the consumer, not verified motion on a floor.
+
+\section{Related work}
+Simplex separates a complex controller from a trusted decision and recovery path~\cite{sha2001}.
+SOTER applies runtime assurance to reactive robotic software~\cite{soter2019}; Black-Box Simplex uses online checks of fallback actions~\cite{mehmood2022}.
+Doorline addresses a smaller question: whether an operator's authorization still applies at the Start boundary.
+It models neither system dynamics nor recoverable states, and does not inherit physical safety guarantees from those architectures.
+
+Chubby provides a distributed-systems analogue: a client can pass a sequencer to a downstream server so an operation under an obsolete lock can be rejected~\cite[Sec.~2.4]{burrows2006}.
+Doorline uses a recovery generation to distinguish approvals, while a separate revision orders decisions at the sink.
+Arrival order by itself is not evidence of causal order~\cite{lamport1978}.
+Doorline uses explicit identities and assumes a common time base; it does not implement a distributed clock protocol.
+
+\section{Interlock}
+The gate maintains a session identifier, an incident identifier, and an optional recovery generation.
+A clear sample must have a newer sequence and capture time, not be from the future, and be younger than the configured age limit.
+When enough clear observations accumulate, the gate records the first eligible decision revision $g$ and its time $t_e$.
+A blocking event invalidates both. Another qualifying clearance within the same incident has a different revision.
+
+An acknowledgement contains the session, incident, generation and issuance time $t_a$.
+It is accepted only when all three identifiers match and $t_e < t_a \leq t$, where $t$ is the receipt time.
+An accepted acknowledgement arms the gate without producing a Start, even if the same event contains a Start field.
+A separate Start must carry a new request ID and bounded issuance age and must have been issued after acknowledgement receipt.
+The gate caps the lease at the earlier of the configured horizon and sensor expiry.
+The sink requires a Start pulse if idle, rejects nonadvancing decision revisions, and checks expiry on its own clock when polled.
+
+\paragraph{Claim.}
+If a blocking event invalidates recovery $g_1$ before the gate receives its acknowledgement, the current recovery is absent or bears a later generation $g_2\ne g_1$.
+The old acknowledgement cannot satisfy the generation match.
+This argument assumes trusted fields, a nonreused session identifier, and advancing revisions.
+It does not cover a fault that the gate never sees.
+
+\section{Matched-trace evaluation}
+The baseline is the immediately preceding implementation.
+It checks session and incident but has no generation on the acknowledgement.
+Both versions receive the same sensor and Start events.
+The runner preserves acknowledgement delivery times and projects the acknowledgement onto the baseline's two-field schema.
+An unfamiliar field cannot cause the baseline to fail the comparison.
+We count Starts accepted by the simulated consumer.
+
+The demo profile uses a 250\,ms sensor-age limit, 150\,ms lease, three clear samples and 180\,ms Start-age limit.
+The alternate profile uses 90\,ms, 40\,ms, two samples and 30\,ms.
+These are virtual fixture inputs, not physical thresholds.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{r p{.37\linewidth} p{.22\linewidth} p{.22\linewidth}}
+\toprule
+$t$ & Event & Incident-only & Doorline \\
+\midrule
+4 & First recovery qualifies & Incident 1 eligible & Generation 4 eligible \\
+5 & Doorway occupied again & Clear count reset & Gen. 4 invalidated \\
+8 & Second recovery qualifies & Incident 1 eligible & Generation 8 eligible \\
+9 & First recovery's approval arrives & Approval accepted & Approval rejected \\
+10 & Separate Start arrives & One Start accepted & No Start accepted \\
+\bottomrule
+\end{tabular}
+\caption{Counterexample from the original demo fixture. Time is virtual, in milliseconds.}
+\label{tab:trace}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Scenario & Incident-only & Doorline \\
+\midrule
+Nominal approval, then separate Start & 1 & 1 \\
+Occupied doorway & 0 & 0 \\
+No operator acknowledgement & 0 & 0 \\
+Sensor expires before Start & 0 & 0 \\
+Approval bundled with Start & 0 & 0 \\
+Old approval after a second clearance & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Accepted Starts per trace. The two tested profiles agreed on every count.}
+\label{tab:results}
+\end{table}
+
+The two versions differ on the last row of Table~\ref{tab:results}; Table~\ref{tab:trace} shows where.
+In the nominal trace both accept the Start and become inactive when polled at the lease deadline.
+Separate reapproval fixtures show Doorline accepting a new acknowledgement and a subsequent Start after rejecting the old acknowledgement.
+Forty-eight unit-test executions exercise the revision under two profiles; they are not additional matched scenarios or physical trials.
+
+\section{Limitations and reproducibility}
+A false but fresh clear reading can satisfy the gate.
+The alert is a decision field, not a notification whose delivery or response time has been measured.
+The sink can reject an older decision after observing a newer one; if the newer stop never arrives, an older permit may still take effect before its lease expires.
+A virtual lease expiry is not a measurement of braking.
+Deployment would require enforcement along the actual command path and independent, guarded validation of perception, notification and actuation.
+The hand-written scenarios do not estimate real-world failure rates.
+
+The companion artifact contains both engines, profiles, source fixtures, tests and the result CSV.
+Run \texttt{python compare.py} from the artifact directory with Python 3.10 or later; no network or hardware is required.
+Development and editing used AI assistance. No third-party review or certification is claimed.
+
+\begin{thebibliography}{6}
+\bibitem{homeassistant} Home Assistant, \emph{iRobot Roomba and Braava}, integration documentation, accessed December 19, 2026.
+\href{https://www.home-assistant.io/integrations/roomba/}{Official documentation}.
+\bibitem{sha2001} L. Sha, Using simplicity to control complexity. \emph{IEEE Software}, 18(4):20--28, 2001.
+\href{https://doi.org/10.1109/MS.2001.936213}{doi:10.1109/MS.2001.936213}.
+\bibitem{soter2019} A. Desai, S. Ghosh, S. A. Seshia, N. Shankar, and A. Tiwari, SOTER: A runtime assurance framework for programming safe robotics systems. In \emph{IEEE/IFIP DSN}, 2019.
+\href{https://doi.org/10.1109/DSN.2019.00027}{doi:10.1109/DSN.2019.00027}.
+\bibitem{mehmood2022} U. Mehmood, S. Sheikhi, S. Bak, S. A. Smolka, and S. D. Stoller, The black-box Simplex architecture for runtime assurance of autonomous CPS. In \emph{NASA Formal Methods}, pp.~231--250, 2022.
+\href{https://doi.org/10.1007/978-3-031-06773-0_12}{doi:10.1007/978-3-031-06773-0\_12}.
+\bibitem{burrows2006} M. Burrows, The Chubby lock service for loosely-coupled distributed systems. In \emph{OSDI}, 2006.
+\href{https://www.usenix.org/legacy/event/osdi06/tech/burrows.html}{USENIX proceedings}.
+\bibitem{lamport1978} L. Lamport, Time, clocks, and the ordering of events in a distributed system. \emph{Communications of the ACM}, 21(7):558--565, 1978.
+\href{https://doi.org/10.1145/359545.359563}{doi:10.1145/359545.359563}.
+\end{thebibliography}
+\end{document}
