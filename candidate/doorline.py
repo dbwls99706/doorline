@@ -1,6 +1,9 @@
 """A clocked safety-interlock model with an independent downstream lease consumer."""
-from dataclasses import dataclass
-from profile import Profile, uint
+from dataclasses import dataclass, fields
+if __package__:
+    from .profile import Profile, uint
+else:
+    from profile import Profile, uint
 
 @dataclass(frozen=True)
 class Decision:
@@ -150,6 +153,7 @@ class SimulatedBase:
         self.now, self.hi, self.until = None,0,None
         self.clock_fault = False
         self.start_calls = 0
+        self.last_accepted = None
 
     def moving(self, now_ms):
         if not uint(now_ms) or (self.now is not None and now_ms < self.now):
@@ -166,6 +170,13 @@ class SimulatedBase:
         if self.clock_fault or not isinstance(d,Decision) or d.session != self.session:
             self.until = None
             return False
+        if (self.last_accepted is not None and
+                d.revision == self.hi == self.last_accepted.revision and
+                d == self.last_accepted and
+                all(type(getattr(d, f.name)) is type(getattr(self.last_accepted, f.name))
+                    for f in fields(Decision))):
+            # Receipt is a no-op: never renew the deadline or revive an expired lease.
+            return False
         if not uint(d.revision,positive=True) or d.revision <= self.hi:
             self.until = None
             return False
@@ -181,4 +192,5 @@ class SimulatedBase:
         if not active:
             self.start_calls += 1
         self.until = expiry
+        self.last_accepted = d
         return True

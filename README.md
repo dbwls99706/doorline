@@ -6,23 +6,69 @@ In the earlier gate it did: both clearances belonged to the same incident. Doorl
 
 [Read the paper](docs/doorline.pdf) · [View the matched results](results.csv)
 
-![Excerpt from the two software replay logs. At virtual time 10 ms the earlier gate accepts one Start; Doorline accepts zero.](assets/replay.png)
+![Side-by-side software replay. At 10 ms the incident-only gate accepts Start; Doorline waits. After a new approval and separate request, Doorline accepts Start.](assets/doorline-replay.gif)
 
-## Reproduce the comparison
+<sub>Rendered from both engines running the same replay. The moving glyph shows virtual command activity, not physical dynamics. [Still-image trace](assets/replay.png).</sub>
+
+## What the gate changes
+
+1. A fault blocks Start. Enough fresh clear samples make a new recovery eligible.
+2. An operator acknowledges **that recovery**, not the whole incident. A renewed fault cancels the recovery identifier.
+3. A later Start and a current decision lease are necessary to activate the simulated consumer. Acknowledgement by itself never starts it.
+
+The gate sees timestamped observations and operator events; it does not know whether the downstream target is a vacuum, cart or training simulator. The supplied consumer is virtual. A real adapter would need exclusive ownership of its command path, a trustworthy monotonic time base and a verified stop policy.
+
+## Same input, different decision
+
+| Scenario | Earlier gate | Doorline |
+|---|---:|---:|
+| Nominal approval followed by Start | 1 | 1 |
+| Delayed approval after a second obstruction | 1 | 0 |
+| Four other refusal scenarios | 0 each | 0 each |
+
+Counts are Starts accepted by the simulated receiver; both timing profiles agreed. In the separate reapproval trace shown above, the old approval is rejected, a current approval arms the gate without movement, and the next independent Start is accepted.
+
+The simulator uses the same public interface as the replay: input events → Gate → decision and lease → simulated consumer. The drawing reads these states rather than implementing another policy.
+
+## Run the tests
 
     python compare.py
+    python -m lab.variants --seed 20261219 --profiles 128
     cd candidate
     python -m unittest discover -s tests -v
 
-Requires Python 3.10 or newer. The script runs six synthetic scenarios under two timing profiles against both implementations. The previous gate starts once after the delayed approval under each profile; Doorline does not start. The nominal trace starts once in both versions.
+The first command reproduces the paper's 12 matched comparisons. The second runs 1,664 synthetic trials across 13 event patterns and 128 sampled profiles. It varies timing settings, sample arrival gaps, capture lag and session IDs. An exact duplicate decision neither stops nor renews an already accepted permit. Two negative controls make the limits explicit: a false clearance can authorize Start, and a dropped stop can leave the consumer active until lease expiry. [Sweep output](lab/variant-results.json).
 
-To inspect what happens after a new acknowledgement arrives:
+## Use a different trace
 
-    python replay.py --profile profiles/demo.json --session 1 \
-      --events fixtures/demo-reapproval.jsonl
+From the repository root:
 
-## Boundary
+    python -m candidate.replay --profile candidate/profiles/alternate.json --session 1 --events candidate/fixtures/alternate-reapproval.jsonl
 
-The traces exercise software only. Nothing connects to a vacuum, Home Assistant or a physical sensor. The sink counts accepted Start commands; it does not measure motion or braking. A fresh but incorrect sensor reading can still pass, and commands outside the modeled path are not blocked.
+Copy the profile and fixture to try a different sensor update rate or a delayed approval. The profile requires all four timing/count settings; it has no hidden operating defaults. See the [event contract](docs/events.md).
+
+To regenerate the GIF, install Pillow and run the renderer below. It uses DejaVu Sans; pass a font directory with the font-dir option if needed. The replay and tests themselves require only Python 3.10+.
+
+    python -m lab.render_replay
+
+## Use the gate in another simulator
+
+Install locally with the command below. The import exposes Gate, Profile,
+Decision and a software-only consumer. It has no runtime dependencies; the
+device adapter supplies the observations and decides how to enforce a permit.
+
+    python -m pip install .
+
+Then instantiate the same gate with your own explicit profile and trusted session:
+
+    from doorline_interlock import Gate, Profile
+    gate = Gate(Profile.load("your-profile.json"), session=17)
+
+The session value above is only an example. A real adapter needs a non-reused
+session identifier and an independently enforced stop and lease boundary.
+
+## What this cannot prove
+
+No physical device or sensor was used. A false but fresh clear reading can pass. If the newer stop never reaches the consumer, the consumer cannot distinguish that loss from silence before the existing lease deadline. Commands outside this gate are not blocked. The tests do not establish stopping distance, functional-safety certification, or coverage of every event sequence.
 
 The paper records the use of AI assistance.

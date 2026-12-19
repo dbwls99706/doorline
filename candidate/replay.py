@@ -4,8 +4,12 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 import sys
-from doorline import Gate, SimulatedBase
-from profile import Profile, read_json, uint
+if __package__:
+    from .doorline import Gate, SimulatedBase
+    from .profile import Profile, read_json, uint
+else:
+    from doorline import Gate, SimulatedBase
+    from profile import Profile, read_json, uint
 
 def run(events, profile, session):
     g,base=Gate(profile,session),SimulatedBase(profile,session)

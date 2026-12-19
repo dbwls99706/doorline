@@ -1,0 +1,25 @@
+{
+  "seed": 20261219,
+  "profiles": 128,
+  "variant_trials": 1664,
+  "outcomes": {
+    "old_generation": 128,
+    "approval_from_previous_session": 128,
+    "approval_before_eligibility": 128,
+    "renewed_obstruction": 128,
+    "expired_sensor": 128,
+    "out_of_order_sample": 128,
+    "bundled_start": 128,
+    "expired_start": 128,
+    "reordered_permit": 128,
+    "dropped_stop": 128,
+    "false_clear": 128,
+    "duplicate_delivery": 128,
+    "nominal": 128
+  },
+  "notes": {
+    "dropped_stop": "negative control: still active before expiry, inactive at expiry",
+    "false_clear": "negative control: a fresh but false clear can let a Start through",
+    "scope": "synthetic trials; counts are not probabilities or physical results"
+  }
+}

@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doorline-interlock"
+version = "0.1.0"
+description = "Device-neutral restart-authorization interlock for software emulation"
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+
+[tool.setuptools]
+packages = ["doorline_interlock"]
+package-dir = {doorline_interlock = "candidate"}

@@ -3,3 +3,6 @@ __pycache__/
 *.aux
 *.log
 *.out
+build/
+dist/
+*.egg-info/

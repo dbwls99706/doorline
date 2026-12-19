@@ -1,5 +1,6 @@
 # tests/test_recovery_generation.py
 import unittest
+from dataclasses import replace
 
 from doorline import Gate, SimulatedBase
 from profile import Profile
@@ -284,6 +285,29 @@ class RecoveryCases:
         self.assertFalse(receiver.accept(renewal, self.now))
         self.assertFalse(receiver.moving(self.now))
         self.assertEqual(receiver.start_calls, 0)
+
+    def test_duplicate_permit_is_idempotent_and_cannot_extend_or_restart(self):
+        self.handoff(self.eligible())
+        d = self.step(True, start=self.start(1))
+        self.assertTrue(self.base.moving(self.now))
+        duplicate = replace(d)
+        self.assertFalse(self.base.accept(duplicate, self.now + 1))
+        self.assertTrue(self.base.moving(self.now + 1))
+        self.assertEqual(self.base.until, d.lease_until_ms)
+        self.assertEqual(self.base.start_calls, 1)
+        self.assertFalse(self.base.accept(duplicate, d.lease_until_ms))
+        self.assertFalse(self.base.moving(d.lease_until_ms))
+        self.assertEqual(self.base.start_calls, 1)
+
+    def test_conflicting_same_revision_remains_fail_closed(self):
+        self.handoff(self.eligible())
+        d = self.step(True, start=self.start(1))
+        conflicting = replace(d, reason="conflicting decision")
+        self.assertFalse(self.base.accept(conflicting, self.now + 1))
+        self.assertFalse(self.base.moving(self.now + 1))
+        self.assertFalse(self.base.accept(d, self.now + 2))
+        self.assertFalse(self.base.moving(self.now + 2))
+        self.assertEqual(self.base.start_calls, 1)
 
     def test_expired_start_decision_cannot_start_idle_receiver(self):
         self.handoff(self.eligible())
