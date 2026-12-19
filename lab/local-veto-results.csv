@@ -1,0 +1,13 @@
+profile,trace,application_starts,guarded_starts,application_active,guarded_active
+alternate,nominal,1,1,1,1
+alternate,queued_start_lost_stop,1,0,1,0
+alternate,active_lease_lost_stop,1,1,1,0
+alternate,old_ack_delivered_after_local_release,1,0,1,0
+alternate,local_stream_expires,1,1,1,0
+alternate,new_handoff_after_local_release,2,1,1,1
+demo,nominal,1,1,1,1
+demo,queued_start_lost_stop,1,0,1,0
+demo,active_lease_lost_stop,1,1,1,0
+demo,old_ack_delivered_after_local_release,1,0,1,0
+demo,local_stream_expires,1,1,1,0
+demo,new_handoff_after_local_release,2,1,1,1

@@ -4,7 +4,7 @@ The doorway clears. An operator approves a restart. Before the approval arrives,
 
 In the earlier gate it did: both clearances belonged to the same incident. Doorline gives each recovery its own identifier. A second obstruction invalidates the first recovery, so its approval cannot arm the gate. An approval for the new recovery can arm it, but starting still takes a separate request.
 
-[Read the paper](docs/doorline.pdf) · [Original matched results](results.csv) · [Sensor-gap results](lab/clearance-gap-after.csv)
+[Read the paper](docs/doorline.pdf) · [Original matched results](results.csv) · [Sensor-gap results](lab/clearance-gap-after.csv) · [Local-veto results](lab/local-veto-results.csv)
 
 ![The same old approval and Start: the earlier gate starts, while Doorline waits for a new approval.](assets/replay-at-a-glance.png)
 
@@ -52,11 +52,29 @@ The two no-timeout controls still start. In both recovery traces the corrected g
 records a new simulated alert and later accepts a separate Start after reapproval.
 This does not establish real notification delivery or braking.
 
+## If the stop message never arrives
+
+The application and the receiver do not always know the same thing. If the application sends Stop but that message is lost, its previously issued Start can still arrive before the lease expires. The application-only receiver in this repo demonstrates the failure.
+
+`LocallyGuardedBase` is a second, optional receiver for a deployment in which the actuator has a separate trusted local observation path. A local blockage or expired local observation forces the receiver idle without waiting for the application. After that path reports clear again, requests backed by a pre-clearance approval are still refused. The receiver compares when the operator **issued** approval, not when the application received it.
+
+| Matched trace | Application-only receiver | With local veto |
+|---|---|---|
+| Stop lost; queued Start arrives | Starts | No Start |
+| Stop lost during an active lease | Remains active at the checkpoint | Inactive |
+| Old approval arrives after local clearance | Starts | No Start |
+| Local observations stop, app keeps renewing | Remains active at the checkpoint | Inactive |
+| Nominal / new handoff after blockage | Starts | Starts with current approval |
+
+Each trace was run under two profiles. These are virtual receiver states. There is no measured network, sensor, motor stop, or operator notification. If both observation paths miss an obstacle, the local veto cannot detect it.
+
 ## Run the tests
 
     python compare.py
     python -m lab.clearance_gap --verify
     python -m lab.variants --seed 20261219 --profiles 128
+    python -m lab.local_veto --verify
+    python -m unittest lab.test_local_veto
     cd candidate
     python -m unittest discover -s tests -v
 
@@ -93,9 +111,10 @@ Then instantiate the same gate with your own explicit profile and trusted sessio
 
 The session value above is only an example. A real adapter needs a non-reused
 session identifier and an independently enforced stop and lease boundary.
+The optional local-veto prototype is exported as `LocallyGuardedBase`. It requires an explicit local freshness budget and a distinct observation path; feeding it a copy of the application result is not independent.
 
 ## What this cannot prove
 
-No physical device or sensor was used. A false but fresh clear reading can pass. If the newer stop never reaches the consumer, the consumer cannot distinguish that loss from silence before the existing lease deadline. Commands outside this gate are not blocked. The tests do not establish stopping distance, functional-safety certification, or coverage of every event sequence.
+No physical device or sensor was used. A false but fresh clear reading can pass. Without a valid local hold signal, a lost Stop is indistinguishable from silence before the lease deadline. Commands outside this gate are not blocked. The tests do not establish stopping distance, functional-safety certification, or coverage of every event sequence.
 
 The paper records the use of AI assistance.

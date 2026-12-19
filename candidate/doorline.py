@@ -18,6 +18,7 @@ class Decision:
     start_pulse: bool
     lease_until_ms: int | None
     recovery_generation: int | None = None
+    operator_issued_ms: int | None = None
 
 def schema(obj, keys):
     return type(obj) is dict and obj.keys() == keys
@@ -39,6 +40,7 @@ class Gate:
         self.sample_ok = False
         self.request_hi = 0
         self.acked_at = None
+        self.operator_issued_ms = None
         self.lease_until = None
         self._alert_pending = True
 
@@ -47,7 +49,7 @@ class Gate:
                  "moving" if self.lease_until is not None else "ready")
         note = Decision(self.session,self.revision,self.now if self.now is not None else 0,
                         state,reason,self.incident,self._alert_pending,self.clear_count,
-                        pulse,self.lease_until,self.recovery_generation)
+                        pulse,self.lease_until,self.recovery_generation,self.operator_issued_ms)
         self._alert_pending = False
         return note
 
@@ -58,6 +60,7 @@ class Gate:
 
     def _block(self, reason):
         self.lease_until = None
+        self.operator_issued_ms = None
         self._reset_recovery()
         self.fault_time = self.now
         self.sample_ok = False
@@ -136,6 +139,7 @@ class Gate:
                     and ack["recovery_generation"] == self.recovery_generation
                     and ack["issued_ms"] > self.eligible_at_ms):
                 self.incident,self.acked_at = None,now
+                self.operator_issued_ms = ack["issued_ms"]
                 self._reset_recovery()
                 return self._result("acknowledged_new_start_required")
             return self._result("operator_required")

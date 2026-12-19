@@ -18,7 +18,8 @@ We replayed six synthetic scenarios under each of two timing profiles against bo
 After the second obstruction, the earlier gate emitted one Start per profile; Doorline emitted none.
 Both versions emitted one Start per profile on the nominal trace and none in the remaining four scenarios.
 A second matched experiment exposed a distinct failure: the previous Doorline could start after a sensor outage when a fresh sample concealed the expired one. The corrected gate rejected all eight such premature Starts across the two profiles, preserved both continuous-coverage Starts, and permitted both retried Starts only after fresh approval.
-The evidence concerns the simulated command boundary, not obstacle detection or physical stopping performance.
+A separate receiver-side veto withheld a queued Start under lost-stop delivery and prevented a delayed acknowledgement from bypassing a local hold. Both configurations were tested with the same application decisions.
+The evidence concerns simulated command acceptance, not obstacle detection or physical stopping performance.
 \end{abstract}
 
 \section{A clearance is not an incident}
@@ -139,16 +140,43 @@ Start at expiry, then recovery and fresh approval & 1 & 0 & 1 \\
 
 In the eight outage runs the alert is produced at the blocking decision, before the virtual sink accepts any Start. The recipient's response is not assumed: in three case types no new approval is supplied, and the sink remains idle. In the recovery case a new approval is provided and the gate waits for a separate Start.
 
+\section{A stop message can be lost}
+A process waiting for a revocation cannot know that one was sent.
+In the application-only receiver, a queued Start that arrives before its lease expires can therefore commit even after the application has stopped issuing commands.
+We added a receiver-side veto for a deployment with an independent local observation path. A local blocked or stale state holds the receiver idle without a message from the application. A new clear observation releases the veto but does not authorize movement. The receiver requires the operator's approval \emph{issuance time} to follow local release; using acknowledgement arrival time would allow an old approval to arrive late and appear new. The original lease and Start checks still apply.
+
+We passed the same application decisions to both receivers, including exactly the same dropped Stop and delayed Start in the transport fault trace. A second trace dropped Stop after a legitimate Start; a fourth expired the local observations while the application kept renewing. The comparison uses simulated active state at a defined replay checkpoint, not stopping time. In the recovery trace the application receives the fault, a current operator approves after release, and a separate Start is accepted.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{.51\linewidth}cc}
+\toprule
+Trace and checkpoint & App.~only & Local veto \\
+\midrule
+Queued Start after Stop is lost: accepted? & Yes & No \\
+Already active when Stop is lost: still active? & Yes & No \\
+Old approval received after local release: Start? & Yes & No \\
+Local stream expires during app renewal: still active? & Yes & No \\
+Nominal trace: Start? & Yes & Yes \\
+Fresh approval and Start after release: Start? & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\caption{Twelve matched receiver comparisons (six traces, two profiles). Recovery is measured separately from the premature attempt.}
+\label{tab:veto}
+\end{table}
+
+The receiver has no independent knowledge of people: if both paths report a false clearance, the veto cannot help. Replaying the same processed sample twice is not a redundant observation path. A physical deployment would also need to give a simultaneous veto priority over Start.
+
 \section{Limitations and reproducibility}
 A false but fresh clear reading can satisfy the gate.
 The alert is a decision field, not a notification whose delivery or response time has been measured.
-The sink can reject an older decision after observing a newer one; if the newer stop never arrives, an older permit may still take effect before its lease expires.
+The sink can reject an older decision after observing a newer one; without a local hold, losing the newer stop still exposes the unexpired permit.
 A virtual lease expiry is not a measurement of braking.
 Deployment would require enforcement along the actual command path and independent, guarded validation of perception, notification and actuation.
 The hand-written scenarios do not estimate real-world failure rates.
 
 The companion artifact contains both engines, profiles, source fixtures, tests and the result CSV.
-Run \texttt{python compare.py} from the artifact directory with Python 3.10 or later, and run \texttt{python -m lab.clearance\_gap --verify} to repeat the deadline experiment. Neither needs network access or hardware.
+Run \texttt{python compare.py} from the artifact directory with Python 3.10 or later, and run \texttt{python -m lab.clearance\_gap --verify} to repeat the deadline experiment. Run \texttt{python -m lab.local\_veto --verify} to reproduce Table~\ref{tab:veto}. None of these commands needs network access or hardware.
 Development and editing used AI assistance. No third-party review or certification is claimed.
 
 \begin{thebibliography}{6}
