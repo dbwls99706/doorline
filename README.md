@@ -4,7 +4,7 @@ The doorway clears. An operator approves a restart. Before the approval arrives,
 
 In the earlier gate it did: both clearances belonged to the same incident. Doorline gives each recovery its own identifier. A second obstruction invalidates the first recovery, so its approval cannot arm the gate. An approval for the new recovery can arm it, but starting still takes a separate request.
 
-[Read the paper](docs/doorline.pdf) · [View the matched results](results.csv)
+[Read the paper](docs/doorline.pdf) · [Original matched results](results.csv) · [Sensor-gap results](lab/clearance-gap-after.csv)
 
 ![The same old approval and Start: the earlier gate starts, while Doorline waits for a new approval.](assets/replay-at-a-glance.png)
 
@@ -32,14 +32,38 @@ Counts are Starts accepted by the simulated receiver; both timing profiles agree
 
 The simulator uses the same public interface as the replay: input events → Gate → decision and lease → simulated consumer. The drawing reads these states rather than implementing another policy.
 
+## A new clear reading cannot erase a sensor outage
+
+The preceding Doorline revision could retain an already accepted approval across a sensor
+timeout if a fresh clear frame arrived with (or just before) Start. The frame was fresh;
+the approval relied on a period of clearance that was no longer continuous. The corrected
+gate checks the **previous** capture time before allowing Start. At the freshness deadline
+it raises a new operator alert and waits for fresh recovery evidence and a new approval.
+
+| Trace, run under both profiles | Previous revision | Corrected gate |
+|---|---|---|
+| Clear frame and Start 1 ms before expiry | Starts | Starts |
+| Clear frame and Start at or 1 ms after expiry | Starts | Waits |
+| Clear frame at expiry, Start on the next event | Starts | Waits |
+| New authorization after the outage | Started too early | Starts only after fresh approval and separate Start |
+
+The same traces produced **8 premature Starts before the fix and 0 after**.
+The two no-timeout controls still start. In both recovery traces the corrected gate
+records a new simulated alert and later accepts a separate Start after reapproval.
+This does not establish real notification delivery or braking.
+
 ## Run the tests
 
     python compare.py
+    python -m lab.clearance_gap --verify
     python -m lab.variants --seed 20261219 --profiles 128
     cd candidate
     python -m unittest discover -s tests -v
 
-The first command reproduces the paper's 12 matched comparisons. The second runs 1,664 synthetic trials across 13 event patterns and 128 sampled profiles. It varies timing settings, sample arrival gaps, capture lag and session IDs. An exact duplicate decision neither stops nor renews an already accepted permit. Two negative controls make the limits explicit: a false clearance can authorize Start, and a dropped stop can leave the consumer active until lease expiry. [Sweep output](lab/variant-results.json).
+The first command reproduces the paper's 12 matched comparisons. The third runs 1,664 synthetic trials across 13 event patterns and 128 sampled profiles. It varies timing settings, sample arrival gaps, capture lag and session IDs. An exact duplicate decision neither stops nor renews an already accepted permit. Two negative controls make the limits explicit: a false clearance can authorize Start, and a dropped stop can leave the consumer active until lease expiry. [Sweep output](lab/variant-results.json).
+The sensor-gap command verifies 10 matched synthetic traces. To rerun the before
+column, check out [the previous revision](https://github.com/dbwls99706/doorline/tree/2e99d7d2c21c4fa77a3fdbdef8e584b362be67df) separately and pass its directory as
+`--engine-root` instead of `--verify`. See the [before output](lab/clearance-gap-before.csv).
 
 ## Use a different trace
 

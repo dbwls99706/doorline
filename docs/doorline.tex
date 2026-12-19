@@ -17,7 +17,8 @@ Doorline binds the approval to a recovery generation, invalidates that generatio
 We replayed six synthetic scenarios under each of two timing profiles against both versions.
 After the second obstruction, the earlier gate emitted one Start per profile; Doorline emitted none.
 Both versions emitted one Start per profile on the nominal trace and none in the remaining four scenarios.
-The evidence concerns the modeled command boundary, not obstacle detection or physical stopping performance.
+A second matched experiment exposed a distinct failure: the previous Doorline could start after a sensor outage when a fresh sample concealed the expired one. The corrected gate rejected all eight such premature Starts across the two profiles, preserved both continuous-coverage Starts, and permitted both retried Starts only after fresh approval.
+The evidence concerns the simulated command boundary, not obstacle detection or physical stopping performance.
 \end{abstract}
 
 \section{A clearance is not an incident}
@@ -112,7 +113,31 @@ Old approval after a second clearance & 1 & 0 \\
 The two versions differ on the last row of Table~\ref{tab:results}; Table~\ref{tab:trace} shows where.
 In the nominal trace both accept the Start and become inactive when polled at the lease deadline.
 Separate reapproval fixtures show Doorline accepting a new acknowledgement and a subsequent Start after rejecting the old acknowledgement.
-Forty-eight unit-test executions exercise the revision under two profiles; they are not additional matched scenarios or physical trials.
+The original matched cases remain unchanged. The current artifact adds 58 unit-test executions across two test configurations; none is a physical trial.
+
+\section{Red-team replay: a sample that conceals a deadline}
+After the gate has accepted approval, an arriving clear sample can overwrite the last capture time. Previously, a Start at the old sample's expiry could then look eligible: the new sample was fresh, but the observed coverage supporting approval had already lapsed. The corrected gate checks the earlier capture time before it can issue Start; a gap at or beyond the configured sensor-age bound opens a new incident. This also works when the new sample arrives alone, so a Start on the next event cannot revive the old approval.
+
+We compared the previous Doorline revision (\texttt{2e99d7d}) and the corrected gate with five traces under each of the two profiles. Each trace first forms a valid approval and allows no motion before the injected event. We recorded accepted Starts before reapproval, total accepted Starts, and whether the gate raised a new alert.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{p{.50\linewidth}ccc}
+\toprule
+Trace & Old early & New early & New total \\
+\midrule
+Fresh frame and Start one ms before expiry & 1 & 1 & 1 \\
+Fresh frame and Start at expiry & 1 & 0 & 0 \\
+Fresh frame and Start one ms after expiry & 1 & 0 & 0 \\
+Fresh frame at expiry, then Start & 1 & 0 & 0 \\
+Start at expiry, then recovery and fresh approval & 1 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Counts per profile. In the first row, the early Start is legitimate; the other four rows require a new handoff. Both profiles agreed.}
+\label{tab:gap}
+\end{table}
+
+In the eight outage runs the alert is produced at the blocking decision, before the virtual sink accepts any Start. The recipient's response is not assumed: in three case types no new approval is supplied, and the sink remains idle. In the recovery case a new approval is provided and the gate waits for a separate Start.
 
 \section{Limitations and reproducibility}
 A false but fresh clear reading can satisfy the gate.
@@ -123,7 +148,7 @@ Deployment would require enforcement along the actual command path and independe
 The hand-written scenarios do not estimate real-world failure rates.
 
 The companion artifact contains both engines, profiles, source fixtures, tests and the result CSV.
-Run \texttt{python compare.py} from the artifact directory with Python 3.10 or later; no network or hardware is required.
+Run \texttt{python compare.py} from the artifact directory with Python 3.10 or later, and run \texttt{python -m lab.clearance\_gap --verify} to repeat the deadline experiment. Neither needs network access or hardware.
 Development and editing used AI assistance. No third-party review or certification is claimed.
 
 \begin{thebibliography}{6}

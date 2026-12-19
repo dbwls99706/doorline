@@ -21,3 +21,5 @@ The required profile is a closed JSON object with max_sensor_age_ms, lease_ms, r
 Decision order protects the consumer **after it has received a newer decision**. The simulated consumer expires leases even if no new decisions arrive when polled with advancing time. A real implementation needs an independently scheduled watchdog and measured end-to-end behavior. Do not substitute the emulator for an emergency stop.
 
 An exact repeat of the latest accepted decision is ignored, including after expiration. It cannot refresh the deadline or issue another Start. A conflicting payload at the same revision still clears the lease.
+
+After acknowledgement, the consumer is still idle until a separate Start. If the previous capture reaches the freshness deadline, a newly delivered clear sample does not preserve the approval. The gate opens a new incident even when that sample arrives without Start, and does not count the triggering sample toward recovery. Subsequent advancing, fresh clear samples and acknowledgement are required. This rule uses observation age at gate processing time, not inferred scene motion.

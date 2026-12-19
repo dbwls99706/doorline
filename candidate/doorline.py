@@ -114,6 +114,11 @@ class Gate:
             return self._block("sensor_expired")
         if self.lease_until is not None and now >= self.lease_until:
             return self._block("command_lease_expired")
+        if (self.incident is None and old_capture is not None
+                and now-old_capture >= self.p.max_sensor_age_ms):
+            # A newly delivered clear sample must not conceal a gap in coverage
+            # after the operator gave approval, even if it arrives with Start.
+            return self._block("clearance_gap_after_ack")
         if self.incident is not None:
             if "sample" in event:
                 if old_capture is None or now-old_capture >= self.p.max_sensor_age_ms:

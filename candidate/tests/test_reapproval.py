@@ -83,6 +83,32 @@ class RecoveryCases:
         self.assertEqual(self.base.start_calls, 0)
         return d
 
+    def test_fresh_frame_does_not_hide_expired_armed_clearance(self):
+        d = self.eligible()
+        self.handoff(d)
+        gap = self.profile.max_sensor_age_ms - (self.now - self.gate.sensor_time)
+        d = self.step(True, after=gap, start=self.start(1, self.now + gap))
+        self.assertEqual(d.reason, "clearance_gap_after_ack")
+        self.assertTrue(d.alert)
+        self.assertEqual(self.base.start_calls, 0)
+        self.handoff(self.eligible())
+        self.assertTrue(self.step(start=self.start(2)).start_pulse)
+        self.assertEqual(self.base.start_calls, 1)
+
+    def test_fresh_frame_at_deadline_rearms_even_without_start(self):
+        self.handoff(self.eligible())
+        gap = self.profile.max_sensor_age_ms - (self.now - self.gate.sensor_time)
+        self.assertEqual(self.step(True, after=gap).reason, "clearance_gap_after_ack")
+        self.assertFalse(self.step(start=self.start(1)).start_pulse)
+        self.assertEqual(self.base.start_calls, 0)
+
+    def test_fresh_frame_before_deadline_keeps_completed_handoff(self):
+        self.handoff(self.eligible())
+        gap = self.profile.max_sensor_age_ms - (self.now - self.gate.sensor_time) - 1
+        d = self.step(True, after=gap, start=self.start(1, self.now + gap))
+        self.assertTrue(d.start_pulse)
+        self.assertEqual(self.base.start_calls, 1)
+
     def second_recovery(self):
         old = self.eligible()
         blocked = self.step(False, after=2)

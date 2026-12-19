@@ -1,0 +1,11 @@
+profile,case,early_starts,total_starts,new_alert_at_boundary
+alternate,one_before,1,1,False
+alternate,at_deadline,0,0,True
+alternate,one_after,0,0,True
+alternate,frame_then_start,0,0,True
+alternate,new_handoff,0,1,True
+demo,one_before,1,1,False
+demo,at_deadline,0,0,True
+demo,one_after,0,0,True
+demo,frame_then_start,0,0,True
+demo,new_handoff,0,1,True
