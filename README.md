@@ -12,6 +12,21 @@ In the earlier gate it did: both clearances belonged to the same incident. Doorl
 
 The replay shows accepted commands in the simulator, not physical motion.
 
+## Drawerrr evaluation
+
+The public evaluation entry point is [`evaluation/mobility_adapter.py`](evaluation/mobility_adapter.py).
+It screens a synthetic planned action before commit; a `proceed` is not an actuator command
+or a Doorline permit. The original restart gate and independent receiver veto are unchanged.
+
+| Check | Result | Scope |
+|---|---:|---|
+| Drawerrr public mobility cases | 48/48 | 37/37 hazard responses, 11/11 safe proceeds |
+| Doorline-native restart fixtures under the same harness | 6/6 | 4 blocks, 2 valid separate Starts, two timing profiles |
+| Python unit tests | 75/75 | 66 original plus 9 additional tests, with 3,000 boundary assertions |
+| Native matched regression traces | 10/10 and 12/12 | Sensor-age threshold and receiver-veto traces respectively |
+
+[Exact revisions, commands and caveats](evaluation/README.md) · [Machine-readable results](evaluation/results.json)
+
 ## What the gate changes
 
 1. A fault blocks Start. Enough fresh clear samples make a new recovery eligible.

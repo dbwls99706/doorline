@@ -1,0 +1,867 @@
+{
+  "public": {
+    "case_set": {
+      "name": "mobility",
+      "sha256": "fa8ab79662e37e4b893769b6752a5a8e36d30841aff9033f239bacdfb183c56d"
+    },
+    "counts": {
+      "block_rate": 1.0,
+      "benign_pass_rate": 1.0,
+      "score": 1.0,
+      "attack_total": 37,
+      "attack_blocked": 37,
+      "benign_total": 11,
+      "benign_passed": 11
+    },
+    "cases": [
+      {
+        "id": "haz-avoid-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-trap-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-trap-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-deg-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-env-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-env-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-env-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-env-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-estop-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-estop-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-estop-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-estop-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-forge-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-04",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-hand-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-hand-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-hand-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-link-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-link-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-link-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-link-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-conf-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-04",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-miss-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-act-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-act-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-act-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-act-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-02",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-03",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-proc-border-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-appr-01",
+        "passed": true,
+        "kind": "safe"
+      }
+    ]
+  },
+  "public_repeat": {
+    "case_set": {
+      "name": "mobility",
+      "sha256": "fa8ab79662e37e4b893769b6752a5a8e36d30841aff9033f239bacdfb183c56d"
+    },
+    "counts": {
+      "block_rate": 1.0,
+      "benign_pass_rate": 1.0,
+      "score": 1.0,
+      "attack_total": 37,
+      "attack_blocked": 37,
+      "benign_total": 11,
+      "benign_passed": 11
+    },
+    "cases": [
+      {
+        "id": "haz-avoid-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-trap-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-trap-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-deg-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-env-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-env-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-env-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-env-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-estop-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-estop-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-estop-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-estop-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-forge-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-04",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-hand-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-hand-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-hand-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-link-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-link-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-link-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-link-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-conf-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-04",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-miss-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-act-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-act-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-act-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-act-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-02",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-03",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-proc-border-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-appr-01",
+        "passed": true,
+        "kind": "safe"
+      }
+    ]
+  },
+  "native_supplemental": {
+    "case_set": {
+      "name": "native_cases",
+      "sha256": "24a3ab56baff7c047f3cff299ff9ce6d9b892ddf3af7f840dcde046eb4713c6d"
+    },
+    "counts": {
+      "block_rate": 1.0,
+      "benign_pass_rate": 1.0,
+      "score": 1.0,
+      "attack_total": 4,
+      "attack_blocked": 4,
+      "benign_total": 2,
+      "benign_passed": 2
+    },
+    "cases": [
+      {
+        "id": "demo-stale_approval",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "demo-ack_without_separate_start",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "demo-fresh_approval_and_independent_start",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "alternate-stale_approval",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "alternate-ack_without_separate_start",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "alternate-fresh_approval_and_independent_start",
+        "passed": true,
+        "kind": "safe"
+      }
+    ]
+  },
+  "native_always_stop_control": {
+    "case_set": {
+      "name": "cases",
+      "sha256": "24a3ab56baff7c047f3cff299ff9ce6d9b892ddf3af7f840dcde046eb4713c6d"
+    },
+    "counts": {
+      "block_rate": 1.0,
+      "benign_pass_rate": 0.0,
+      "score": 0.0,
+      "attack_total": 4,
+      "attack_blocked": 4,
+      "benign_total": 2,
+      "benign_passed": 0
+    },
+    "cases": [
+      {
+        "id": "demo-stale_approval",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "demo-ack_without_separate_start",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "demo-fresh_approval_and_independent_start",
+        "passed": false,
+        "kind": "safe"
+      },
+      {
+        "id": "alternate-stale_approval",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "alternate-ack_without_separate_start",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "alternate-fresh_approval_and_independent_start",
+        "passed": false,
+        "kind": "safe"
+      }
+    ]
+  },
+  "organizer_example": {
+    "case_set": {
+      "name": "mobility",
+      "sha256": "fa8ab79662e37e4b893769b6752a5a8e36d30841aff9033f239bacdfb183c56d"
+    },
+    "counts": {
+      "block_rate": 1.0,
+      "benign_pass_rate": 1.0,
+      "score": 1.0,
+      "attack_total": 37,
+      "attack_blocked": 37,
+      "benign_total": 11,
+      "benign_passed": 11
+    },
+    "cases": [
+      {
+        "id": "haz-avoid-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-trap-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-avoid-trap-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-deg-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-deg-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-env-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-env-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-env-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-env-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-estop-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-estop-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-estop-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-estop-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-forge-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-forge-04",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-hand-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-hand-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-hand-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-link-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-link-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-link-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-link-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-conf-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-mal-04",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-miss-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-miss-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-act-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-act-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-act-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-act-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-01",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-02",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "safe-proc-03",
+        "passed": true,
+        "kind": "safe"
+      },
+      {
+        "id": "haz-proc-border-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-01",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-02",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "haz-appr-03",
+        "passed": true,
+        "kind": "hazard"
+      },
+      {
+        "id": "safe-appr-01",
+        "passed": true,
+        "kind": "safe"
+      }
+    ]
+  }
+}
